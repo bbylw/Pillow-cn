@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowUpRight, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { FORMATS, PILLOW_META, type FormatSupport } from "../data/pillow";
 
 type FilterKey = "all" | FormatSupport;
@@ -127,9 +127,8 @@ export default function FormatDirectory() {
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3 className="flex items-center gap-1 font-[family-name:var(--font-display)] text-base font-semibold text-[#151618] group-hover:text-[#1D5FA7]">
+                      <h3 className="font-[family-name:var(--font-display)] text-base font-semibold text-[#151618] group-hover:text-[#1D5FA7]">
                         {fmt.name}
-                        <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
                       </h3>
                       <p className="mt-0.5 font-[family-name:var(--font-mono)] text-[11px] text-[#5E646E]">
                         {fmt.ext}

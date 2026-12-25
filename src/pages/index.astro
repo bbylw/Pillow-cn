@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import { ArrowRight, ArrowUpRight, BookOpen, Heart, Plus, ShieldCheck } from "lucide-react";
+import { BookOpen, Heart, Plus, ShieldCheck } from "lucide-react";
 import { GithubMark } from "../components/GithubMark";
 import Base from "../layouts/Base.astro";
 import SiteHeader from "../components/SiteHeader";
@@ -88,8 +88,8 @@ Python 3.13 / CPython (Free-threaded ready)
 ---
 
 <Base
-  title="Pillow 13.0 —— Python 图像处理库中文站"
-  description="基于 python-pillow/Pillow 13.0.0 官方仓库重构的中文指南。内置交互式光学暗房演练场、MKS2021 重采样微距对比、色彩模式解剖与全部 48 种格式检索目录。"
+  title="Pillow 13.0 —— Python 图像处理库"
+  description="基于 python-pillow/Pillow 13.0.0 官方仓库打造的交互式指南。内置光学暗房演练场、MKS2021 重采样微距对比、色彩模式解剖与全部 48 种格式检索目录。"
 >
   <a class="skip-link" href="#main">跳到主要内容</a>
 
@@ -137,7 +137,6 @@ Python 3.13 / CPython (Free-threaded ready)
           <div class="flex flex-wrap items-center gap-3">
             <a href="#darkroom" class="btn-primary">
               进入光学暗房
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
             <a
               href={PILLOW_META.links.docs}
@@ -285,10 +284,9 @@ Python 3.13 / CPython (Free-threaded ready)
             href={PILLOW_META.links.releasenotes13}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-[#1D5FA7] hover:underline underline-offset-4"
+            class="inline-flex shrink-0 items-center text-sm font-medium text-[#1D5FA7] hover:underline underline-offset-4"
           >
             查看完整 13.0.0 发布说明
-            <ArrowUpRight className="h-4 w-4" />
           </a>
         </div>
 
@@ -424,10 +422,9 @@ Python 3.13 / CPython (Free-threaded ready)
               href={PILLOW_META.links.reference}
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 text-sm font-medium text-[#1D5FA7] hover:underline underline-offset-4"
+              class="inline-flex items-center text-sm font-medium text-[#1D5FA7] hover:underline underline-offset-4"
             >
               全部模块文档
-              <ArrowUpRight className="h-4 w-4" />
             </a>
           </div>
 
@@ -437,15 +434,12 @@ Python 3.13 / CPython (Free-threaded ready)
                 href={`https://pillow.readthedocs.io/en/stable/reference/${mod.doc}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="group flex items-start justify-between gap-3 border-b border-[#E4DFD3] pb-4 transition-colors hover:border-[#1D5FA7]"
+                class="group block border-b border-[#E4DFD3] pb-4 transition-colors hover:border-[#1D5FA7]"
               >
-                <div>
-                  <code class="font-[family-name:var(--font-mono)] text-sm font-medium text-[#151618] group-hover:text-[#1D5FA7]">
-                    PIL.{mod.name}
-                  </code>
-                  <p class="mt-1 text-xs leading-relaxed text-[#4B5058]">{mod.summary}</p>
-                </div>
-                <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#86909E] group-hover:text-[#1D5FA7]" />
+                <code class="font-[family-name:var(--font-mono)] text-sm font-medium text-[#151618] group-hover:text-[#1D5FA7]">
+                  PIL.{mod.name}
+                </code>
+                <p class="mt-1 text-xs leading-relaxed text-[#4B5058]">{mod.summary}</p>
               </a>
             ))}
           </div>
@@ -648,7 +642,7 @@ Python 3.13 / CPython (Free-threaded ready)
             </span>
             <div>
               <p class="font-[family-name:var(--font-display)] text-xl font-semibold text-white">
-                Pillow 中文站
+                Pillow
               </p>
               <p class="font-[family-name:var(--font-mono)] text-xs text-[#A3AAB4]">
                 v{PILLOW_META.version} · {PILLOW_META.license}
@@ -656,7 +650,7 @@ Python 3.13 / CPython (Free-threaded ready)
             </div>
           </div>
           <p class="max-w-xs text-sm leading-relaxed text-[#A3AAB4]">
-            面向中文开发者的 Pillow 图像处理库交互指南。内容核实并同步自官方仓库{" "}
+            Python 图像处理库交互指南。内容核实并同步自官方仓库{" "}
             <a
               href={PILLOW_META.links.repo}
               target="_blank"
@@ -712,7 +706,7 @@ Python 3.13 / CPython (Free-threaded ready)
               <li><a href={PILLOW_META.links.security} target="_blank" rel="noopener noreferrer" class="hover:text-white">报告漏洞</a></li>
               <li><a href={PILLOW_META.links.sponsors} target="_blank" rel="noopener noreferrer" class="hover:text-white">GitHub Sponsors</a></li>
               <li><a href={PILLOW_META.links.mastodon} target="_blank" rel="noopener noreferrer" class="hover:text-white">Mastodon</a></li>
-              <li><a href={PILLOW_META.links.officialSite} target="_blank" rel="noopener noreferrer" class="hover:text-white">官方英文站</a></li>
+              <li><a href={PILLOW_META.links.officialSite} target="_blank" rel="noopener noreferrer" class="hover:text-white">官方网站</a></li>
             </ul>
           </div>
         </div>
@@ -724,7 +718,7 @@ Python 3.13 / CPython (Free-threaded ready)
         <p>
           摄影素材署名（Wikimedia Commons）：135 胶卷暗盒（Petar Milošević，CC BY-SA 4.0）· 林间苔藓（AS Photography from Poland，CC BY 4.0）· 地衣与露珠（Extemporalist，CC0）· Olivetti M200 CRT 电脑（ValorosoIT，CC BY-SA 4.0）。光学三棱镜静物为主站原创合成渲染。
         </p>
-        <p>本站为社区中文介绍与交互体验页，非 python-pillow.org 官方站点。</p>
+        <p>本站内容整理自 python-pillow/Pillow 开源仓库，非 python-pillow.org 官方站点。</p>
       </div>
     </div>
   </footer>
