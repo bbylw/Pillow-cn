@@ -1,426 +1,731 @@
 ---
-import Base from "../layouts/Base.astro";
-import LiveDemo from "../components/LiveDemo.tsx";
 import { Image } from "astro:assets";
-import { asset } from "../lib/base";
+import { ArrowRight, ArrowUpRight, BookOpen, Heart, Plus, ShieldCheck } from "lucide-react";
+import { GithubMark } from "../components/GithubMark";
+import Base from "../layouts/Base.astro";
+import SiteHeader from "../components/SiteHeader";
+import HeroStage, { CopyInstallBar } from "../components/HeroStage";
+import PillowLab from "../components/PillowLab";
+import ResamplingCompare from "../components/ResamplingCompare";
+import ColorModes from "../components/ColorModes";
+import CodeRecipes from "../components/CodeRecipes";
+import FormatDirectory from "../components/FormatDirectory";
+import InstallMatrix from "../components/InstallMatrix";
 import { MOTIF_PATH, MOTIF_VIEWBOX } from "../data/motif";
+import {
+  BACKERS,
+  CORE_MODULES,
+  FAQ_ITEMS,
+  MAINTAINERS,
+  PILLOW_META,
+  RELEASE_13_BREAKING,
+  RELEASE_13_HIGHLIGHTS,
+  TIMELINE,
+} from "../data/pillow";
 
-import opOpen from "../assets/ops/open.jpg";
-import opGray from "../assets/ops/grayscale.jpg";
-import opInvert from "../assets/ops/invert.jpg";
-import opBlur from "../assets/ops/blur.jpg";
-import opPosterize from "../assets/ops/posterize.jpg";
-import opPixelate from "../assets/ops/pixelate.jpg";
-import opMirror from "../assets/ops/mirror.jpg";
-import opEnhance from "../assets/ops/enhance.jpg";
-import filmBand from "../assets/film-band.jpg";
+import capLazyOpen from "../assets/ops/lazy-open.jpg";
+import capFilters from "../assets/ops/filters.jpg";
+import capColorCms from "../assets/ops/color-cms.jpg";
+import capTypography from "../assets/ops/typography.jpg";
+import capSequences from "../assets/ops/sequences.jpg";
+import capInterop from "../assets/ops/interop.jpg";
 import crtShot from "../assets/crt-shot.jpg";
-import lichensShot from "../assets/lichens.jpg";
-import mossShot from "../assets/moss.jpg";
 
-const LINKS = {
-  install: "https://pillow.readthedocs.io/en/stable/installation/basic-installation.html",
-  docs: "https://pillow.readthedocs.io/",
-  repo: "https://github.com/python-pillow/Pillow",
-};
-
-/* 八块版 —— 每块是一张真实照片经 Pillow 运算后的输出，素材由 scripts/build_assets.py 生成。
-   同一张照片、八次真实运算，但每块的取景（focus/zoom）各异：
-   拼版因此读成八张图，而不是同一张图重复八遍。 */
-const CAPS = [
-  { img: opOpen, slot: "t-open", tone: "", name: "打开", note: "读入文件，惰性解码", code: "Image.open()", focus: "50% 44%", zoom: 1 },
-  { img: opGray, slot: "t-gray", tone: "", name: "灰度", note: "丢掉颜色，只留亮度", code: "ImageOps.grayscale()", focus: "62% 40%", zoom: 1.16 },
-  { img: opInvert, slot: "t-invert", tone: "tile--accent", name: "反相", note: "每个通道取反", code: "ImageOps.invert()", focus: "34% 62%", zoom: 1.22 },
-  { img: opBlur, slot: "t-small", tone: "", name: "模糊", note: "高斯核，半径可调", code: "GaussianBlur()", focus: "50% 24%", zoom: 1.28 },
-  { img: opPosterize, slot: "t-small", tone: "", name: "色调分离", note: "每通道压到几位", code: "posterize()", focus: "68% 56%", zoom: 1.1 },
-  { img: opPixelate, slot: "t-small", tone: "", name: "像素化", note: "降采样再放大", code: "Image.resize()", focus: "30% 38%", zoom: 1.34 },
-  { img: opMirror, slot: "t-small", tone: "", name: "镜像", note: "左右翻转", code: "ImageOps.mirror()", focus: "56% 72%", zoom: 1.14 },
-  { img: opEnhance, slot: "t-enhance", tone: "tile--accent", name: "增强", note: "先提对比，再锐化", code: "ImageEnhance", focus: "44% 50%", zoom: 1.06 },
-];
-
-const FORMATS = [
-  { name: "JPEG", read: "支持", write: "支持", note: "有损压缩，最通用" },
-  { name: "PNG", read: "支持", write: "支持", note: "无损，支持透明度" },
-  { name: "GIF", read: "支持", write: "支持", note: "支持动画与调色板" },
-  { name: "WebP", read: "支持", write: "支持", note: "支持动画与透明" },
-  { name: "TIFF", read: "支持", write: "支持", note: "支持多页" },
-  { name: "BMP", read: "支持", write: "支持", note: "Windows 位图，通常不压缩" },
-  { name: "ICO", read: "支持", write: "支持", note: "多尺寸图标" },
-  { name: "PSD", read: "支持", write: "不支持", note: "可读取 Photoshop 图层" },
-];
-
-/* 机构与它们各自做的事，拼成一句话（proof 槽位重画后的构图） */
-const BACKERS = [
-  "Tidelift 从 2018 年起协调安全修复与披露",
-  "Thanks.dev 按依赖的比例分配捐赠",
-  "GitHub Sponsors 让维护者直接收到赞助",
-  "OpenSSF 提供工程与安全规范",
-  "OSS-Fuzz 在社区自己的机器上持续跑模糊测试",
-  "Zenodo 给每个发行版一个 DOI",
-  "PyPI 把包送到你手上",
-];
-
-const BACKER_LINE = `${BACKERS.join("，")}。`;
-
-const FAQ = [
+const CAPABILITIES = [
   {
-    q: "Pillow 和 PIL 是什么关系？",
-    a: "Pillow 是 PIL 的活跃分支。PIL 由 Fredrik Lundh 在 1995 年写出，最后一个版本发布于 2009 年；2010 年 Jeffrey 'Alex' Clark 把它接续下来，取名 Pillow，维护至今。导入路径仍然是 from PIL import Image，旧代码一行都不用改。",
+    img: capLazyOpen,
+    module: "Image.open()",
+    title: "惰性解码与批量归档",
+    desc: "打开文件时仅解析头部元数据以获取格式、尺寸与模式，真正访问像素前不解码整图，配合 draft() 大幅降低大图内存压力。",
+    alt: "光学棱镜与复古黄铜光圈环静物",
   },
   {
-    q: "怎么安装，需要自己编译吗？",
-    a: "先升级 pip，再安装：python3 -m pip install --upgrade pip，然后 python3 -m pip install --upgrade Pillow。主流平台都有预编译的 wheel，常用的解码库已经打包在内，不需要自己编译；只有少数格式要在系统里另行安装依赖。",
+    img: capFilters,
+    module: "ImageFilter / Enhance",
+    title: "卷积滤镜与清晰度增强",
+    desc: "内置高斯模糊、UnsharpMask、边缘检测、浮雕及自定义核，无级调节对比度、亮度与色彩饱和度。",
+    alt: "左半模糊与右半锐化对照的胶卷暗盒微距",
   },
   {
-    q: "打开一张图要写什么？",
-    a: "两行：from PIL import Image，然后 im = Image.open(\"photo.jpg\")。返回的 Image 对象是惰性的，只有真正读取像素或做转换时才会解码。",
+    img: capColorCms,
+    module: "ImageCms / ImageOps",
+    title: "色彩空间与 ICC 管理",
+    desc: "原生封装 LittleCMS2，精准执行 sRGB / CMYK / LAB 转换与软打样，并支持 EXIF 方向自动旋正。",
+    alt: "四条垂直分带呈现原色、灰度、反相与高饱和的森林苔藓",
   },
   {
-    q: "怎么存成另一种格式？",
-    a: "im.save(\"photo.png\")，格式由扩展名推断，也可以用 format=\"PNG\" 显式指定；有损格式还能用 quality 参数控制质量。",
+    img: capTypography,
+    module: "ImageDraw / ImageFont",
+    title: "抗锯齿绘图与排版标注",
+    desc: "结合 FreeType2、OpenType 可变字体与 Raqm 复杂文字塑形引擎，直接用 Pillow 绘制精确标尺、水印与多语言排版。",
+    alt: "使用 Pillow ImageDraw 与 ImageFont 绘制的坐标测量框",
   },
   {
-    q: "大图会不会很占内存？",
-    a: "像素会在内存里展开，尺寸越大占用越多。读 JPEG 时用 draft() 让解码器直接降采样，或者用 thumbnail() 生成缩略图，都能把占用压下来。",
+    img: capSequences,
+    module: "ImageSequence",
+    title: "多帧动画与多页文档",
+    desc: "通过统一迭代器优雅读写 AVIF、WebP、GIF 动画序列以及多页 TIFF 文档，原生保留帧时长与调色板透明度。",
+    alt: "三条胶片框架展示连续帧色调变化",
   },
   {
-    q: "支持哪些 Python 版本？",
-    a: "Pillow 为当前仍在维护的 Python 3 版本提供 wheel，并随 Python 的版本节奏一起更新，不支持的旧版本不再发布二进制包。",
+    img: capInterop,
+    module: "NumPy / Arrow / GIL",
+    title: "科学计算互操作与并发",
+    desc: "内置高效 C 像素缓冲与类型标注（py.typed），无缝衔接 NumPy 与 Arrow；多数像素算子释放 GIL，支持 PEP 703 自由线程。",
+    alt: "胶卷微距左半原图与右半像素量化矩阵对比",
   },
-  {
-    q: "许可证是什么？",
-    a: "宽松的 MIT-CMU 许可证，和 PIL 一致：可以自由地用于商业项目与再分发，只需在副本中保留版权声明。",
-  },
-  {
-    q: "怎么参与贡献？",
-    a: "先看仓库里的 CONTRIBUTING 指南，再从标记为需要帮助的 issue 入手，提交拉取请求即可。文档改动和示例同样是贡献。",
-  },
-  {
-    q: "发现安全漏洞怎么报告？",
-    a: "通过 GitHub 的私密安全通道提交，不要公开。如果无法使用 GitHub，可以联系 Tidelift 的安全渠道，由它来协调修复与披露。",
-  },
-];
+] as const;
 
-/* 三步图：同一批圆点，从左到右从散乱压成一条带、再排成整齐的行。
-   点位由固定种子算出，每次构建完全一致。 */
-let seed = 20261016;
-const rand = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
-
-const dots: { x: number; y: number; r: number; tone: string }[] = [];
-
-for (let i = 0; i < 42; i++) {
-  dots.push({
-    x: 24 + rand() * 350,
-    y: 22 + rand() * 216,
-    r: rand() > 0.5 ? 5.5 : 4.5,
-    tone: rand() > 0.45 ? "var(--color-muted)" : "var(--color-keyline)",
-  });
-}
-for (let row = 0; row < 3; row++) {
-  for (let i = 0; i < 16; i++) {
-    dots.push({ x: 430 + i * 21.5, y: 92 + row * 22, r: 5.5, tone: "var(--color-ink)" });
-  }
-}
-for (let row = 0; row < 6; row++) {
-  for (let i = 0; i < 10; i++) {
-    dots.push({ x: 812 + i * 40, y: 46 + row * 34, r: 5, tone: "var(--color-accent)" });
-  }
-}
+const DIAGNOSTIC_OUTPUT = `$ python3 -m PIL
+------------------------------------------------
+Pillow 13.0.0
+Python 3.13 / CPython (Free-threaded ready)
+------------------------------------------------
+--- PILCORE support ok
+--- TKINTER / FREETYPE2 / LITTLECMS2 ok
+--- WEBP / AVIF / JPEG / OPENJPEG ok
+--- ZLIB / LIBTIFF · 48 formats registered`;
 ---
 
 <Base
-  title="Pillow —— Python 图像处理库"
-  description="Pillow 是 PIL 的友好分支：用 Python 打开、转换并保存图像。这个中文页面介绍了它的能力、支持的格式、安装方式与常见问题。"
+  title="Pillow 13.0 —— Python 图像处理库中文站"
+  description="基于 python-pillow/Pillow 13.0.0 官方仓库重构的中文指南。内置交互式光学暗房演练场、MKS2021 重采样微距对比、色彩模式解剖与全部 48 种格式检索目录。"
 >
-  <a class="skip" href="#main">跳到主要内容</a>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <!-- 顶部四色光学校准细条 -->
+  <div class="calibration-bar" aria-hidden="true">
+    <span></span><span></span><span></span><span></span>
+  </div>
+
+  <SiteHeader client:load />
 
   <main id="main">
-    <!-- 1 ── 首屏：一块颜色，一个巨大的母题剪影，两行字 -->
-    <section class="hero">
-      <div class="masthead">
-        <a class="masthead__brand" href="#main">Pillow</a>
-        <nav class="masthead__nav" aria-label="主要链接">
-          <a class="link-plain" href={LINKS.docs} rel="noopener">文档</a>
-          <a class="link-plain" href={LINKS.repo} rel="noopener">GitHub</a>
-          <a class="btn" href={LINKS.install} rel="noopener">安装 Pillow</a>
-        </nav>
-      </div>
+    <!-- 1 ── Hero：编辑排版 + 交互式光学放大镜 -->
+    <section id="top" class="paper-surface border-b border-[#E4DFD3]">
+      <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 pb-16 pt-12 md:px-8 md:pb-24 md:pt-16 lg:grid-cols-12 lg:items-center lg:gap-12">
+        <!-- 左侧文案与核心指标 -->
+        <div class="min-w-0 space-y-7 lg:col-span-6">
+          <div class="flex flex-wrap items-center gap-2.5 text-xs font-medium text-[#4B5058]">
+            <span class="rounded border border-[#C1D6EE] bg-[#E9F1FA] px-2 py-0.5 font-[family-name:var(--font-mono)] text-[#164B85]">
+              Pillow {PILLOW_META.version}
+            </span>
+            <span class="text-[#9CA3AF]">/</span>
+            <span>发布于 {PILLOW_META.releaseDate}</span>
+            <span class="text-[#9CA3AF]">/</span>
+            <span>Python {PILLOW_META.pythonVersions}</span>
+          </div>
 
-      <!-- 母题在首屏是巨大剪影，从右侧进入，被视口裁切 -->
-      <svg class="hero__motif" viewBox={MOTIF_VIEWBOX} aria-hidden="true" focusable="false">
-        <path d={MOTIF_PATH} fill="currentColor" fill-rule="nonzero"></path>
-      </svg>
+          <h1 class="font-[family-name:var(--font-display)] text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-[#151618] sm:text-5xl lg:text-[3.5rem]">
+            为 Python 注入
+            <br />
+            光学级的图像想象力
+          </h1>
 
-      <div class="hero__stack">
-        <h1 class="hero__title">
-          <span>Pillow</span>
-          <span>图像处理库</span>
-        </h1>
-        <p class="hero__support">PIL 的友好分支：用 Python 打开、转换并保存图像。</p>
-        <a class="btn" href={LINKS.install} rel="noopener">安装 Pillow</a>
+          <p class="max-w-xl text-base leading-relaxed text-[#4B5058] sm:text-lg">
+            Pillow 是经典 PIL 的活跃继承分支，以简洁一致的 API 提供{" "}
+            <strong class="font-medium text-[#151618]">48 种图像格式识别与编解码</strong>
+            、高效的 C 像素内核与现代色彩管理。从自动化缩略图到出版级排版，一行{" "}
+            <code class="whitespace-nowrap rounded bg-[#EFECE4] px-1.5 py-0.5 text-[0.9em] text-[#1D5FA7]">
+              from PIL import Image
+            </code>{" "}
+            即刻启程。
+          </p>
+
+          <CopyInstallBar client:load />
+
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="#darkroom" class="btn-primary">
+              进入光学暗房
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a
+              href={PILLOW_META.links.docs}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary"
+            >
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
+              阅读官方文档
+            </a>
+          </div>
+
+          <!-- 精炼事实条 -->
+          <dl class="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-[#E4DFD3] pt-6 sm:grid-cols-4">
+            <div>
+              <dt class="text-xs text-[#5E646E]">支持格式</dt>
+              <dd class="mt-0.5 font-[family-name:var(--font-display)] text-xl font-semibold text-[#151618] tabular">
+                {PILLOW_META.formatsCount} 种
+              </dd>
+            </div>
+            <div>
+              <dt class="text-xs text-[#5E646E]">依赖仓库</dt>
+              <dd class="mt-0.5 font-[family-name:var(--font-display)] text-xl font-semibold text-[#151618] tabular">
+                {PILLOW_META.dependents}
+              </dd>
+            </div>
+            <div>
+              <dt class="text-xs text-[#5E646E]">PyPI 下游包</dt>
+              <dd class="mt-0.5 font-[family-name:var(--font-display)] text-xl font-semibold text-[#151618] tabular">
+                {PILLOW_META.packages}
+              </dd>
+            </div>
+            <div>
+              <dt class="text-xs text-[#5E646E]">开源许可</dt>
+              <dd class="mt-0.5 font-[family-name:var(--font-display)] text-xl font-semibold text-[#151618]">
+                {PILLOW_META.license}
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- 右侧交互式光学取景放大镜 -->
+        <div class="min-w-0 lg:col-span-6">
+          <HeroStage client:load />
+        </div>
       </div>
     </section>
 
-    <!-- 2 ── 能力拼版：八块，每块是一次真实运算的输出 -->
-    <section class="caps" aria-labelledby="caps-title">
-      <div class="caps__board">
-        <div class="tile tile--heading t-heading">
-          <h2 id="caps-title">它能做什么</h2>
-          <p>同一张照片，跑八次真实运算；括号里就是 Pillow 的那一行。</p>
+    <!-- 2 ── 深色光学暗房演练场（核心创意交互） -->
+    <section id="darkroom" class="darkroom-surface scroll-mt-16 py-20 md:py-28">
+      <div class="mx-auto max-w-7xl px-5 md:px-8">
+        <div class="mb-10 max-w-2xl" data-reveal>
+          <p class="section-index-dark">01 / INTERACTIVE DARKROOM</p>
+          <h2 class="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-[#F3F0EA] sm:text-4xl">
+            实时光学暗房演练场
+          </h2>
+          <p class="mt-3 text-base leading-relaxed text-[#A3AAB4]">
+            自由叠加色彩空间、高斯模糊、3×3 卷积核与几何变换，拖动朱砂红分屏滑杆对比前后细节，也可直接上传本地照片体验。右侧直方图与下方 Python 代码同步更新。
+          </p>
         </div>
 
-        {CAPS.map((c, i) => (
-          <div class={`tile ${c.slot} ${c.tone}`} style={`--focus:${c.focus}; --zoom:${c.zoom}`}>
-            <div class="tile__stage">
-              <div class="tile__frame framed" data-reveal style={`--d:${i * 45}ms`}>
-                <Image src={c.img} alt={`一张照片经 ${c.name} 处理后的结果`} loading="lazy" decoding="async" />
+        <PillowLab client:visible />
+      </div>
+    </section>
+
+    <!-- 3 ── 核心能力画廊 + Pillow 13.0 重采样微距对比 -->
+    <section id="capabilities" class="paper-surface scroll-mt-16 border-b border-[#E4DFD3] py-20 md:py-28">
+      <div class="mx-auto max-w-7xl px-5 md:px-8">
+        <div class="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end" data-reveal>
+          <div class="max-w-2xl">
+            <p class="section-index">02 / CORE CAPABILITIES</p>
+            <h2 class="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-[#151618] sm:text-4xl">
+              六大成像能力，均由真实 Pillow 13.0 渲染
+            </h2>
+          </div>
+          <p class="max-w-md text-sm leading-relaxed text-[#4B5058]">
+            下方每一张配图都由仓库脚本调用本机 Python Pillow 13.0.0 实际运算生成，而非概念示意图。
+          </p>
+        </div>
+
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {CAPABILITIES.map((cap, idx) => (
+            <article
+              data-reveal
+              style={`--d:${(idx % 3) * 70}ms`}
+              class="group overflow-hidden rounded-2xl border border-[#E4DFD3] bg-white transition-all hover:border-[#D3CBB9] hover:shadow-[0_14px_32px_rgba(21,22,24,0.06)]"
+            >
+              <div class="aspect-[3/2] overflow-hidden bg-[#EFECE4]">
+                <Image
+                  src={cap.img}
+                  alt={cap.alt}
+                  loading="lazy"
+                  decoding="async"
+                  class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                />
               </div>
-            </div>
-            <div class="tile__cap">
-              <b>{c.name}</b>
-              <span>{c.note} · {c.code}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <!-- 3 ── 满幅照片带：把页面切成两半 -->
-    <figure class="band">
-      <Image src={filmBand} alt="成堆的 135 胶卷暗盒，来自不同品牌，堆在一起" loading="lazy" decoding="async" />
-      <figcaption class="band__credit">照片：Petar Milošević，CC BY-SA 4.0，来自 Wikimedia Commons</figcaption>
-    </figure>
-
-    <!-- 4 ── 现场试一试：活的演示 -->
-    <LiveDemo client:visible />
-
-    <!-- 5 ── 一张图，三步 -->
-    <section class="steps" aria-labelledby="steps-title">
-      <h2 class="steps__head" id="steps-title" data-reveal>一张图，三步</h2>
-
-      <svg
-        class="steps__diagram"
-        viewBox="0 0 1200 260"
-        role="img"
-        aria-label="示意图：散乱的点先被压成一条整齐的带，再排成一列列规整的行"
-        data-reveal
-        style="--d:80ms"
-      >
-        {dots.map((d) => (
-          <circle cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r={d.r} fill={d.tone} />
-        ))}
-      </svg>
-
-      <div class="steps__legend">
-        <div data-reveal style="--d:0ms">
-          <b>打开</b>
-          <p><code>Image.open()</code> 读入文件，惰性解码，直到你真正动到像素。</p>
-        </div>
-        <div data-reveal style="--d:80ms">
-          <b>处理</b>
-          <p>缩放、裁剪、调色、滤镜、绘制，一次一个函数，工作几乎都在这里。</p>
-        </div>
-        <div data-reveal style="--d:160ms">
-          <b>保存</b>
-          <p><code>im.save()</code> 写出，格式由扩展名或 format 参数决定。</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6 ── 它认识的格式：全幅表，只有一个字号 -->
-    <section class="registry" aria-labelledby="fmt-title">
-      <h2 class="registry__head" id="fmt-title" data-reveal>它认识的格式</h2>
-      <table class="rtable" data-reveal style="--d:80ms">
-        <caption class="sr-only">Pillow 对几种常见图像格式的读取与写入支持</caption>
-        <thead>
-          <tr>
-            <th scope="col" class="c-name">格式</th>
-            <th scope="col" class="c-yn">读取</th>
-            <th scope="col" class="c-yn">写入</th>
-            <th scope="col" class="c-note">说明</th>
-          </tr>
-        </thead>
-        <tbody>
-          {FORMATS.map((f) => (
-            <tr>
-              <th scope="row" class="c-name">{f.name}</th>
-              <td class="c-yn">{f.read}</td>
-              <td class="c-yn">{f.write}</td>
-              <td class="c-note">{f.note}</td>
-            </tr>
+              <div class="p-6">
+                <code class="font-[family-name:var(--font-mono)] text-xs font-medium text-[#1D5FA7]">
+                  {cap.module}
+                </code>
+                <h3 class="mt-2 font-[family-name:var(--font-display)] text-xl font-semibold text-[#151618]">
+                  {cap.title}
+                </h3>
+                <p class="mt-2 text-sm leading-relaxed text-[#4B5058]">{cap.desc}</p>
+              </div>
+            </article>
           ))}
-        </tbody>
-      </table>
-      <p class="registry__foot" data-reveal style="--d:160ms">
-        以上只是最常见的几种，Pillow 还支持一大批其它图像格式，具体以官方文档的格式列表为准。
-      </p>
+        </div>
+
+        <!-- 600% 真实重采样算法对比 -->
+        <div class="mt-16" data-reveal>
+          <ResamplingCompare client:visible />
+        </div>
+      </div>
     </section>
 
-    <!-- 7 ── 从 1995 年续写至今：内嵌深色面板 + 母题取景框 -->
-    <section class="origin" aria-labelledby="origin-title">
-      <div class="origin__left">
-        <h2 id="origin-title" data-reveal>从 1995 年续写至今</h2>
-        <figure class="origin__shot" data-reveal style="--d:80ms">
-          <div class="framed">
-            <Image
-              src={crtShot}
-              alt="1988 年出品的 Olivetti M200 台式电脑，带 CRT 显示器与键盘"
-              loading="lazy"
-              decoding="async"
-            />
+    <!-- 4 ── 像素模式与色彩架构解剖 -->
+    <section id="modes" class="bg-[#EFECE4]/65 border-b border-[#E4DFD3] py-20 md:py-28">
+      <div class="mx-auto max-w-7xl px-5 md:px-8">
+        <div class="mb-10 max-w-2xl" data-reveal>
+          <p class="section-index">03 / PIXEL MODES</p>
+          <h2 class="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-[#151618] sm:text-4xl">
+            洞悉每一种像素模式与通道布局
+          </h2>
+          <p class="mt-3 text-base leading-relaxed text-[#4B5058]">
+            Pillow 专为快速访问基础光栅格式设计。点击任意模式查看它的位深分布、通道元组、适用领域与转换写法。
+          </p>
+        </div>
+
+        <ColorModes client:visible />
+      </div>
+    </section>
+
+    <!-- 5 ── Pillow 13.0.0 焕新亮点 + 实战代码集 -->
+    <section id="release-13" class="paper-surface scroll-mt-16 border-b border-[#E4DFD3] py-20 md:py-28">
+      <div class="mx-auto max-w-7xl px-5 md:px-8">
+        <div class="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end" data-reveal>
+          <div class="max-w-2xl">
+            <p class="section-index">04 / PILLOW 13.0.0 RELEASE</p>
+            <h2 class="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-[#151618] sm:text-4xl">
+              {PILLOW_META.releaseDate} 发布的现代里程碑
+            </h2>
           </div>
-          <figcaption class="figure-credit">照片：ValorosoIT，CC BY-SA 4.0，来自 Wikimedia Commons</figcaption>
-        </figure>
-      </div>
-
-      <div class="origin__right">
-        <div class="origin__block" data-reveal style="--d:120ms">
-          <b>PIL</b>
-          <p>1995 年由 Fredrik Lundh 写出，最后一个版本停在 2009 年。许可证宽松，但代码停更了。</p>
-        </div>
-        <div class="origin__block" data-reveal style="--d:200ms">
-          <b>Pillow</b>
-          <p>2010 年 Jeffrey 'Alex' Clark 把它接过来，取名 Pillow，继续在同一个导入路径下维护。</p>
-        </div>
-        <p class="origin__action" data-reveal style="--d:280ms">
-          <a class="btn" href="https://pillow.readthedocs.io/en/stable/releasenotes/index.html" rel="noopener">
-            读更新日志
-          </a>
-        </p>
-      </div>
-    </section>
-
-    <!-- 8 ── 谁在背后支持 -->
-    <section class="backers" aria-labelledby="backers-title">
-      <h2 class="sr-only" id="backers-title">谁在背后支持</h2>
-      <p class="backers__line" data-reveal>{BACKER_LINE}</p>
-      <p class="backers__note" data-reveal style="--d:80ms">
-        资金、基础设施与安全流程各有人负责：商业支持来自 Tidelift，捐赠由 Thanks.dev 按依赖比例分配，模糊测试跑在社区自己的机器上。
-      </p>
-    </section>
-
-    <!-- 9 ── 真实世界的图像：一段会动的画面 + 两张照片 -->
-    <section class="plate" aria-labelledby="plate-title">
-      <h2 class="sr-only" id="plate-title">真实世界的图像</h2>
-      <div class="plate__row">
-        <figure class="framed" data-reveal>
-          <video
-            autoplay
-            muted
-            loop
-            playsinline
-            preload="metadata"
-            width="900"
-            height="900"
-            poster={asset("media/larva-moss-poster.jpg")}
-            aria-label="一段苔藓上尺蠖爬行的循环短片"
+          <a
+            href={PILLOW_META.links.releasenotes13}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-[#1D5FA7] hover:underline underline-offset-4"
           >
-            <source src={asset("media/larva-moss.webm")} type="video/webm" />
-          </video>
-        </figure>
-        <figure class="framed" data-reveal style="--d:80ms">
-          <Image src={lichensShot} alt="森林地表闪着光的苔藓、地衣与草叶，缀满水珠" loading="lazy" decoding="async" />
-        </figure>
-        <figure class="framed" data-reveal style="--d:160ms">
-          <Image src={mossShot} alt="佛蒙特林地里长满苔藓的松树桩" loading="lazy" decoding="async" />
-        </figure>
+            查看完整 13.0.0 发布说明
+            <ArrowUpRight className="h-4 w-4" />
+          </a>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {RELEASE_13_HIGHLIGHTS.map((item, idx) => (
+            <div
+              data-reveal
+              style={`--d:${(idx % 3) * 60}ms`}
+              class="rounded-xl border border-[#E4DFD3] bg-white p-6"
+            >
+              <span class="inline-block rounded bg-[#EFECE4] px-2 py-0.5 text-xs font-medium text-[#4B5058]">
+                {item.tag}
+              </span>
+              <h3 class="mt-3 font-[family-name:var(--font-display)] text-lg font-semibold text-[#151618]">
+                {item.title}
+              </h3>
+              {item.code && (
+                <code class="mt-2 block truncate rounded bg-[#F7F5F0] px-2.5 py-1 font-[family-name:var(--font-mono)] text-xs text-[#1D5FA7]">
+                  {item.code}
+                </code>
+              )}
+              <p class="mt-2.5 text-sm leading-relaxed text-[#4B5058]">{item.desc}</p>
+            </div>
+          ))}
+        </div>
+
+        <!-- 升级提示（Breaking Changes） -->
+        <div
+          data-reveal
+          class="mt-8 rounded-2xl border border-[#E8D5A3] bg-[#FBF6E6] p-6"
+        >
+          <p class="font-[family-name:var(--font-mono)] text-xs font-medium text-[#805800]">
+            UPGRADE NOTES · 破坏性变更速览
+          </p>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            {RELEASE_13_BREAKING.map((b) => (
+              <div class="border-l-2 border-[#B57D00] pl-3.5">
+                <h3 class="text-sm font-semibold text-[#151618]">{b.title}</h3>
+                <p class="mt-1 text-xs leading-relaxed text-[#4B5058]">{b.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- 代码配方工坊 -->
+        <div class="mt-14" data-reveal>
+          <div class="mb-6">
+            <h3 class="font-[family-name:var(--font-display)] text-2xl font-semibold text-[#151618]">
+              五段可直接运行的 13.0 实战脚本
+            </h3>
+            <p class="mt-1.5 text-sm text-[#4B5058]">
+              涵盖 AVIF 编码、MKS2021 缩放、带命名空间 XMP、P 模式动画帧滤镜与 PEP 703 并发批处理。
+            </p>
+          </div>
+          <CodeRecipes client:visible />
+        </div>
       </div>
-      <p class="figure-credit plate__copy">
-        视频：Pristurus，CC BY-SA 3.0。照片：Extemporalist，CC0；Paul Harrison，CC BY-SA 4.0。均来自 Wikimedia Commons
-      </p>
     </section>
 
-    <!-- 10 ── 常见问题 -->
-    <section class="faq" aria-labelledby="faq-title">
-      <h2 class="faq__head" id="faq-title" data-reveal>常见问题</h2>
-      <div class="faq__list">
-        {FAQ.map((item, i) => (
-          <details class="qa" name="pillow-faq" open={i === 0} data-reveal style={`--d:${(i % 3) * 60}ms`}>
-            <summary>
-              <span>{item.q}</span>
-              <span class="qa__sign" aria-hidden="true"></span>
-            </summary>
-            <p class="qa__answer">{item.a}</p>
-          </details>
-        ))}
+    <!-- 6 ── 全部 48 种图像格式检索目录 -->
+    <section id="formats" class="bg-[#EFECE4]/55 scroll-mt-16 border-b border-[#E4DFD3] py-20 md:py-28">
+      <div class="mx-auto max-w-7xl px-5 md:px-8">
+        <div class="mb-10 max-w-2xl" data-reveal>
+          <p class="section-index">05 / FORMAT DIRECTORY</p>
+          <h2 class="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-[#151618] sm:text-4xl">
+            全景格式名录（48 种）
+          </h2>
+          <p class="mt-3 text-base leading-relaxed text-[#4B5058]">
+            依据文件内容魔数自动识别格式，保存时由扩展名或 <code class="rounded bg-white px-1.5 py-0.5 text-[0.9em] text-[#1D5FA7]">format=</code> 参数指定。支持按读写级别筛选或即时搜索。
+          </p>
+        </div>
+
+        <FormatDirectory client:visible />
       </div>
     </section>
 
-    <!-- 11 ── 收尾：第一步已经开着 -->
-    <section class="close" aria-labelledby="close-title">
-      <div>
-        <h2 class="close__line" id="close-title">
-          <span>把图像</span>
-          <span>交给 Python</span>
-        </h2>
-        <p class="close__say">一条命令装好，之后 <code>from PIL import Image</code> 就能用了。</p>
-      </div>
+    <!-- 7 ── 跨平台安装与核心 API 模块速查 -->
+    <section id="install" class="paper-surface scroll-mt-16 border-b border-[#E4DFD3] py-20 md:py-28">
+      <div class="mx-auto max-w-7xl px-5 md:px-8">
+        <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
+          <div class="min-w-0 space-y-6 lg:col-span-7" data-reveal>
+            <div>
+              <p class="section-index">06 / INSTALLATION</p>
+              <h2 class="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-[#151618] sm:text-4xl">
+                全平台预编译 Wheel，开箱即用
+              </h2>
+              <p class="mt-3 text-base leading-relaxed text-[#4B5058]">
+                支持 Python {PILLOW_META.pythonVersions}（{PILLOW_META.pythonNote}），无需本地编译 C 扩展即可获得主流编解码器。
+              </p>
+            </div>
 
-      <div class="close__box">
-        <p>在终端里运行</p>
-        <code class="close__cmd">python3 -m pip install --upgrade Pillow</code>
-        <p>装好之后，打开一张图只要两行：</p>
-        <code class="close__cmd">from PIL import Image</code>
-        <a class="btn" href={LINKS.install} rel="noopener">安装 Pillow</a>
+            <InstallMatrix client:visible />
+          </div>
+
+          <!-- 环境自检输出卡 -->
+          <div class="min-w-0 lg:col-span-5 lg:pt-20" data-reveal style="--d:90ms">
+            <div class="overflow-hidden rounded-2xl border border-[#2C313B] bg-[#111315] text-[#F3F0EA]">
+              <div class="flex items-center justify-between border-b border-[#232730] bg-[#16191F] px-4 py-2.5">
+                <span class="font-[family-name:var(--font-mono)] text-xs text-[#A3AAB4]">
+                  环境自检示例
+                </span>
+                <span class="font-[family-name:var(--font-mono)] text-[11px] text-[#8FD4A4]">
+                  exit 0
+                </span>
+              </div>
+              <pre class="overflow-x-auto p-5 font-[family-name:var(--font-mono)] text-xs leading-relaxed text-[#D8DEE9]"><code>{DIAGNOSTIC_OUTPUT}</code></pre>
+            </div>
+            <p class="mt-3 text-xs leading-relaxed text-[#5E646E]">
+              若需查看完整外部依赖编译指南（如自行启用 libimagequant 或 FreeType 源码构建），请参阅{" "}
+              <a
+                href={PILLOW_META.links.install}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#1D5FA7] underline underline-offset-4"
+              >
+                官方安装文档
+              </a>
+              。
+            </p>
+          </div>
+        </div>
+
+        <!-- 核心模块索引 -->
+        <div class="mt-20 border-t border-[#E4DFD3] pt-14" data-reveal>
+          <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h3 class="font-[family-name:var(--font-display)] text-2xl font-semibold text-[#151618]">
+                核心 PIL.* 模块索引
+              </h3>
+              <p class="mt-1.5 text-sm text-[#4B5058]">直达 Read the Docs 最新 API 参考手册。</p>
+            </div>
+            <a
+              href={PILLOW_META.links.reference}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 text-sm font-medium text-[#1D5FA7] hover:underline underline-offset-4"
+            >
+              全部模块文档
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+          </div>
+
+          <div class="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+            {CORE_MODULES.map((mod) => (
+              <a
+                href={`https://pillow.readthedocs.io/en/stable/reference/${mod.doc}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group flex items-start justify-between gap-3 border-b border-[#E4DFD3] pb-4 transition-colors hover:border-[#1D5FA7]"
+              >
+                <div>
+                  <code class="font-[family-name:var(--font-mono)] text-sm font-medium text-[#151618] group-hover:text-[#1D5FA7]">
+                    PIL.{mod.name}
+                  </code>
+                  <p class="mt-1 text-xs leading-relaxed text-[#4B5058]">{mod.summary}</p>
+                </div>
+                <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#86909E] group-hover:text-[#1D5FA7]" />
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 ── 历史沿革、团队、赞助安全与 FAQ -->
+    <section id="history" class="bg-[#EFECE4]/55 scroll-mt-16 py-20 md:py-28">
+      <div class="mx-auto max-w-7xl space-y-24 px-5 md:px-8">
+        <!-- 8a: 1995-2026 时间线 + CRT 复古照片 -->
+        <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
+          <div class="space-y-6 lg:col-span-5" data-reveal>
+            <p class="section-index">07 / HERITAGE &amp; COMMUNITY</p>
+            <h2 class="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-[#151618] sm:text-4xl">
+              从 1995 续写至今的开源常青树
+            </h2>
+            <p class="text-base leading-relaxed text-[#4B5058]">
+              三十余年来，PIL 与它的友好分支 Pillow 始终是 Python 图像处理领域的基石。保留{" "}
+              <code class="rounded bg-white px-1.5 py-0.5 text-[0.9em] text-[#1D5FA7]">from PIL import Image</code>{" "}
+              让无数科学、Web 与创意项目历经年代变迁依然可靠运行。
+            </p>
+            <figure class="overflow-hidden rounded-2xl border border-[#D3CBB9] bg-white">
+              <div class="aspect-[4/3] overflow-hidden">
+                <Image
+                  src={crtShot}
+                  alt="1988 年 Olivetti M200 复古台式电脑与 CRT 显示器"
+                  loading="lazy"
+                  decoding="async"
+                  class="h-full w-full object-cover"
+                />
+              </div>
+              <figcaption class="border-t border-[#E4DFD3] px-4 py-2.5 text-xs text-[#5E646E]">
+                Olivetti M200 CRT 电脑 · 照片：ValorosoIT（CC BY-SA 4.0），Wikimedia Commons
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="lg:col-span-7" data-reveal style="--d:80ms">
+            <ol class="divide-y divide-[#D3CBB9] border-t border-[#D3CBB9]">
+              {TIMELINE.map((step) => (
+                <li class="grid gap-2 py-5 sm:grid-cols-[6rem_1fr] sm:gap-6">
+                  <span class="font-[family-name:var(--font-serif)] text-3xl leading-none text-[#1D5FA7] tabular">
+                    {step.year}
+                  </span>
+                  <div>
+                    <h3 class="font-[family-name:var(--font-display)] text-base font-semibold text-[#151618]">
+                      {step.title}
+                    </h3>
+                    <p class="mt-1 text-sm leading-relaxed text-[#4B5058]">{step.desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+
+        <!-- 8b: 核心维护者 + 怀念 Fredrik Lundh -->
+        <div data-reveal>
+          <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h3 class="font-[family-name:var(--font-display)] text-2xl font-semibold text-[#151618]">
+                核心维护团队
+              </h3>
+              <p class="mt-1.5 text-sm text-[#4B5058]">
+                由全球志愿者社区驱动，持续审阅 PR、修复安全问题并按季度发布新版本。
+              </p>
+            </div>
+            <a
+              href={PILLOW_META.links.sponsors}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary !py-2 !text-sm"
+            >
+              <Heart className="h-4 w-4 text-[#D94626]" />
+              赞助 Pillow
+            </a>
+          </div>
+
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {MAINTAINERS.map((m) => (
+              <a
+                href={m.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group rounded-xl border border-[#E4DFD3] bg-white p-4 transition-colors hover:border-[#1D5FA7]"
+              >
+                <p class="font-[family-name:var(--font-display)] text-sm font-semibold text-[#151618] group-hover:text-[#1D5FA7]">
+                  {m.name}
+                </p>
+                <p class="mt-1 text-xs text-[#5E646E]">{m.role}</p>
+                <p class="mt-3 font-[family-name:var(--font-mono)] text-xs text-[#4B5058]">
+                  @{m.handle}
+                </p>
+              </a>
+            ))}
+          </div>
+
+          <p class="mt-5 text-xs leading-relaxed text-[#5E646E]">
+            怀念 Fredrik Lundh（Effbot，PIL 创始人）：Pillow 9.0.0 特别献给于 2021 年 11 月离世的 Fredrik Lundh，感谢他在 1995 年为 Python 社区种下的图像种子。
+          </p>
+        </div>
+
+        <!-- 8c: 赞助生态与安全披露 -->
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12" data-reveal>
+          <div class="rounded-2xl border border-[#E4DFD3] bg-white p-6 md:p-8 lg:col-span-7">
+            <h3 class="font-[family-name:var(--font-display)] text-xl font-semibold text-[#151618]">
+              赞助机构与基础设施支持
+            </h3>
+            <div class="mt-5 grid gap-4 sm:grid-cols-2">
+              {BACKERS.map((b) => (
+                <div class="border-l-2 border-[#E4DFD3] pl-3.5">
+                  <p class="text-sm font-semibold text-[#151618]">{b.name}</p>
+                  <p class="mt-0.5 text-xs leading-relaxed text-[#5E646E]">{b.role}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="flex flex-col justify-between gap-5 rounded-2xl border border-[#D3CBB9] bg-[#111315] p-6 text-[#F3F0EA] md:p-8 lg:col-span-5">
+            <div>
+              <div class="inline-flex items-center gap-2 text-xs font-medium text-[#8FD4A4]">
+                <ShieldCheck className="h-4 w-4" />
+                安全漏洞私密披露
+              </div>
+              <h3 class="mt-3 font-[family-name:var(--font-display)] text-xl font-semibold text-white">
+                切勿公开提交敏感漏洞
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-[#A3AAB4]">
+                如发现解码器越界、内存放大或其他安全问题，请通过 GitHub 私密安全通道提交；无法使用 GitHub 时可联系 Tidelift 安全团队协调修复与披露。
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <a
+                href={PILLOW_META.links.security}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-darkroom"
+              >
+                GitHub 私密通道
+              </a>
+              <a
+                href={PILLOW_META.links.tideliftSecurity}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center rounded-md border border-[#323946] px-4 py-2.5 text-sm font-medium text-[#E6E9EE] transition-colors hover:border-[#F3F0EA]"
+              >
+                Tidelift 安全联系
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8d: 常见问题 -->
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start" data-reveal>
+          <div class="lg:col-span-4 lg:sticky lg:top-24">
+            <p class="section-index">08 / FAQ</p>
+            <h2 class="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-[#151618]">
+              常见问题
+            </h2>
+            <p class="mt-3 text-sm leading-relaxed text-[#4B5058]">
+              汇总关于 PIL 迁移、Pillow 13.0 变更、线程安全、性能与开源许可的常见疑问。
+            </p>
+          </div>
+
+          <div class="space-y-2.5 lg:col-span-8">
+            {FAQ_ITEMS.map((item, idx) => (
+              <details
+                name="pillow-faq"
+                open={idx === 0}
+                class="faq-item rounded-xl border border-[#E4DFD3] bg-[#F7F5F0] px-5 py-4 transition-colors"
+              >
+                <summary class="flex cursor-pointer items-center justify-between gap-4 text-left text-[15px] font-semibold text-[#151618]">
+                  <span>{item.q}</span>
+                  <Plus className="faq-plus h-4 w-4 shrink-0 text-[#5E646E]" aria-hidden="true" />
+                </summary>
+                <p class="mt-3 pr-6 text-sm leading-relaxed text-[#4B5058]">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
-  <!-- 页脚：把母题放大当版记 -->
-  <footer class="footer">
-    <div class="footer__close">
-      <svg
-        class="footer__mark"
-        viewBox={MOTIF_VIEWBOX}
-        role="img"
-        aria-label="Pillow 标识轮廓"
-        preserveAspectRatio="xMidYMid meet"
-      >
-        <path d={MOTIF_PATH} fill="currentColor" fill-rule="nonzero"></path>
-      </svg>
-
-      <div class="footer__cols">
-      <div class="footer__col">
-        <p>项目</p>
-        <ul>
-          <li><a href={LINKS.repo} rel="noopener">Pillow 仓库</a></li>
-          <li><a href="https://github.com/python-pillow/Pillow/graphs/contributors" rel="noopener">贡献者</a></li>
-          <li><a href="https://github.com/python-pillow/Pillow/blob/main/LICENSE" rel="noopener">MIT-CMU 许可证</a></li>
-        </ul>
-      </div>
-      <div class="footer__col">
-        <p>文档</p>
-        <ul>
-          <li><a href={LINKS.docs} rel="noopener">文档首页</a></li>
-          <li><a href={LINKS.install} rel="noopener">安装</a></li>
-          <li><a href="https://pillow.readthedocs.io/en/latest/handbook/index.html" rel="noopener">手册</a></li>
-          <li><a href="https://pillow.readthedocs.io/en/stable/releasenotes/index.html" rel="noopener">发布说明</a></li>
-        </ul>
-      </div>
-      <div class="footer__col">
-        <p>代码</p>
-        <ul>
-          <li><a href="https://github.com/python-pillow/Pillow/issues" rel="noopener">问题反馈</a></li>
-          <li><a href="https://github.com/python-pillow/Pillow/pulls" rel="noopener">拉取请求</a></li>
-          <li><a href="https://github.com/python-pillow/Pillow/blob/main/.github/CONTRIBUTING.md" rel="noopener">贡献指南</a></li>
-          <li><a href="https://github.com/python-pillow/Pillow/releases" rel="noopener">更新日志</a></li>
-        </ul>
-      </div>
-      <div class="footer__col">
-        <p>联系</p>
-        <ul>
-          <li><a href="https://github.com/python-pillow/Pillow/security/advisories/new" rel="noopener">报告安全漏洞</a></li>
-          <li><a href="https://tidelift.com/security" rel="noopener">Tidelift 安全渠道</a></li>
-          <li><a href="https://gitter.im/python-pillow/Pillow" rel="noopener">社区聊天</a></li>
-          <li><a href="https://fosstodon.org/@pillow" rel="noopener">Mastodon</a></li>
-        </ul>
-        </div>
-      </div>
+  <!-- 9 ── 光学暗房收尾页脚 -->
+  <footer class="darkroom-surface">
+    <div class="calibration-bar" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
     </div>
 
-    <div class="footer__legal">
-      <span>© 2010–2026 Pillow 贡献者，MIT-CMU 许可证</span>
-      <span>本站为中文介绍页，文字译自项目 README，不是官方站点</span>
+    <div class="mx-auto max-w-7xl px-5 py-16 md:px-8 md:py-20">
+      <div class="grid grid-cols-1 gap-12 lg:grid-cols-12">
+        <div class="space-y-4 lg:col-span-4">
+          <div class="flex items-center gap-3">
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1D5FA7] text-[#F7F5F0]">
+              <svg viewBox={MOTIF_VIEWBOX} className="h-6 w-6" aria-hidden="true">
+                <path d={MOTIF_PATH} fill="currentColor" fillRule="evenodd" />
+              </svg>
+            </span>
+            <div>
+              <p class="font-[family-name:var(--font-display)] text-xl font-semibold text-white">
+                Pillow 中文站
+              </p>
+              <p class="font-[family-name:var(--font-mono)] text-xs text-[#A3AAB4]">
+                v{PILLOW_META.version} · {PILLOW_META.license}
+              </p>
+            </div>
+          </div>
+          <p class="max-w-xs text-sm leading-relaxed text-[#A3AAB4]">
+            面向中文开发者的 Pillow 图像处理库交互指南。内容核实并同步自官方仓库{" "}
+            <a
+              href={PILLOW_META.links.repo}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-[#E6E9EE] underline underline-offset-4 hover:text-white"
+            >
+              python-pillow/Pillow
+            </a>
+            。
+          </p>
+          <a
+            href={PILLOW_META.links.repo}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-md border border-[#2C313B] bg-[#1A1D22] px-3 py-2 text-xs font-medium text-[#E6E9EE] transition-colors hover:border-[#7CB7FF]"
+          >
+            <GithubMark className="h-4 w-4" />
+            Star on GitHub ({PILLOW_META.stars})
+          </a>
+        </div>
+
+        <div class="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
+          <div>
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-[#F3F0EA]">文档</h4>
+            <ul class="mt-4 space-y-2.5 text-sm text-[#A3AAB4]">
+              <li><a href={PILLOW_META.links.docs} target="_blank" rel="noopener noreferrer" class="hover:text-white">文档首页</a></li>
+              <li><a href={PILLOW_META.links.install} target="_blank" rel="noopener noreferrer" class="hover:text-white">安装指南</a></li>
+              <li><a href={PILLOW_META.links.handbook} target="_blank" rel="noopener noreferrer" class="hover:text-white">用户手册</a></li>
+              <li><a href={PILLOW_META.links.reference} target="_blank" rel="noopener noreferrer" class="hover:text-white">API 参考</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-[#F3F0EA]">版本</h4>
+            <ul class="mt-4 space-y-2.5 text-sm text-[#A3AAB4]">
+              <li><a href={PILLOW_META.links.releasenotes13} target="_blank" rel="noopener noreferrer" class="hover:text-white">13.0.0 说明</a></li>
+              <li><a href={PILLOW_META.links.releasenotes} target="_blank" rel="noopener noreferrer" class="hover:text-white">历史发布说明</a></li>
+              <li><a href={PILLOW_META.links.releases} target="_blank" rel="noopener noreferrer" class="hover:text-white">GitHub Releases</a></li>
+              <li><a href={PILLOW_META.links.pypi} target="_blank" rel="noopener noreferrer" class="hover:text-white">PyPI 软件包</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-[#F3F0EA]">参与</h4>
+            <ul class="mt-4 space-y-2.5 text-sm text-[#A3AAB4]">
+              <li><a href={PILLOW_META.links.contributing} target="_blank" rel="noopener noreferrer" class="hover:text-white">贡献指南</a></li>
+              <li><a href={PILLOW_META.links.issues} target="_blank" rel="noopener noreferrer" class="hover:text-white">问题反馈</a></li>
+              <li><a href={PILLOW_META.links.pulls} target="_blank" rel="noopener noreferrer" class="hover:text-white">拉取请求</a></li>
+              <li><a href={PILLOW_META.links.contributors} target="_blank" rel="noopener noreferrer" class="hover:text-white">贡献者名单</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-[#F3F0EA]">安全与社区</h4>
+            <ul class="mt-4 space-y-2.5 text-sm text-[#A3AAB4]">
+              <li><a href={PILLOW_META.links.security} target="_blank" rel="noopener noreferrer" class="hover:text-white">报告漏洞</a></li>
+              <li><a href={PILLOW_META.links.sponsors} target="_blank" rel="noopener noreferrer" class="hover:text-white">GitHub Sponsors</a></li>
+              <li><a href={PILLOW_META.links.mastodon} target="_blank" rel="noopener noreferrer" class="hover:text-white">Mastodon</a></li>
+              <li><a href={PILLOW_META.links.officialSite} target="_blank" rel="noopener noreferrer" class="hover:text-white">官方英文站</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 版权与素材署名版记 -->
+      <div class="mt-14 space-y-2 border-t border-[#232730] pt-8 text-xs leading-relaxed text-[#8D96A3]">
+        <p>© 1995–2011 Fredrik Lundh and contributors. © 2010–2026 Jeffrey 'Alex' Clark and Pillow contributors. MIT-CMU License.</p>
+        <p>
+          摄影素材署名（Wikimedia Commons）：135 胶卷暗盒（Petar Milošević，CC BY-SA 4.0）· 林间苔藓（AS Photography from Poland，CC BY 4.0）· 地衣与露珠（Extemporalist，CC0）· Olivetti M200 CRT 电脑（ValorosoIT，CC BY-SA 4.0）。光学三棱镜静物为主站原创合成渲染。
+        </p>
+        <p>本站为社区中文介绍与交互体验页，非 python-pillow.org 官方站点。</p>
+      </div>
     </div>
   </footer>
 </Base>
